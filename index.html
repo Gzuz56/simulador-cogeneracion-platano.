@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de cogeneración con residuos de plátano</title>
+<meta name="claude:search" content="Simulación ilustrada y animada de una planta de biogás y cogeneración con residuos de plátano de una hectárea. Muestra el flujo de biomasa, biogás, electricidad, calor y abono, simula el día y calcula energía, VAN y CO2 con los datos de una tesis.">
+<style>
+:root{--bg:#f4f3ea;--card:#fff;--ink:#1c2a21;--mut:#5d6b61;--line:#d3d9cb;--g:#2e7a4f;--y:#f2c230;--tint:#fff6d6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1d2620;--ink:#e6ece4;--mut:#9aa89d;--line:#34413a;--g:#5cc08a;--tint:#3a3318;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1d2620;--ink:#e6ece4;--mut:#9aa89d;--line:#34413a;--g:#5cc08a;--tint:#3a3318;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:960px;margin:0 auto;padding:16px 14px 28px}
+h1{font:700 26px/1.2 Georgia,serif;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #2f6fe0;outline-offset:2px}
+#dots{display:flex;gap:6px;margin-bottom:10px}
+#dots button{flex:1;height:12px;border-radius:6px;border:0;background:var(--line);padding:0}
+#dots button.d{background:var(--g);opacity:.55}#dots button.c{background:var(--y);opacity:1;box-shadow:0 0 0 2px var(--g)}
+svg{width:100%;height:auto;display:block;border-radius:10px}
+.glow{filter:drop-shadow(0 0 7px #ffd23f) drop-shadow(0 0 3px #ffd23f)}
+.spin{animation:sp 2s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bub{animation:ri 3s ease-in infinite}
+@keyframes ri{from{transform:translateY(0);opacity:.8}to{transform:translateY(-80px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.spin,.bub{animation:none}}
+.clk{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.clk input{flex:1;min-width:140px;accent-color:var(--g)}
+.btn{border:2px solid var(--g);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:600}
+.btn.p{background:var(--g);color:#fff}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:600px){.hud{grid-template-columns:repeat(2,1fr)}}
+.hud div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.hud b{display:block;font:700 22px Georgia,serif}.hud span{font-size:12px;color:var(--mut)}
+.ms{display:flex;gap:12px;align-items:flex-start}
+.mas{font-size:44px;background:var(--tint);border-radius:50%;width:70px;height:70px;display:grid;place-items:center;flex:0 0 auto}
+.ms h2{font:700 20px Georgia,serif;margin:0 0 4px}.ms p{margin:0 0 8px}
+.ch{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ch div{background:var(--tint);border-radius:10px;padding:6px 10px}.ch b{font-size:18px}.ch span{display:block;font-size:12px;color:var(--mut)}
+.mt{height:16px;border-radius:8px;background:linear-gradient(90deg,#d9544d,#f2c230 70%,#3fae5f);position:relative;margin:14px 0 4px}
+.mt i{position:absolute;top:-5px;width:6px;height:26px;background:var(--ink);border-radius:3px;transform:translateX(-3px)}
+.mt u{position:absolute;top:-5px;height:26px;border-left:2px dashed var(--ink)}
+.up{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.up .btn[aria-pressed="true"]{background:var(--y);color:#222;border-color:#c99a00}
+.up label{font-size:14px;color:var(--mut)}.up input{accent-color:var(--g)}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;margin-bottom:12px}.dg div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--g);border-radius:10px;padding:8px 10px}.dg h3{font:700 15px Georgia,serif;margin:0 0 4px}.dg p{margin:0;font-size:13px;display:flex;justify-content:space-between;gap:8px;color:var(--mut)}.dg p b{color:var(--ink)}
+.nt{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Cogeneración con residuos de plátano</h1>
+<p class="sub">Simulación de una hectárea en La Unión, Sucre, con los datos de la tesis. Mueve los parámetros o simula el día completo.</p>
+<div class="card">
+ <svg id="sv" viewBox="0 0 800 400" role="img" aria-label="Escena de la planta de biogás"></svg>
+ <div class="clk"><button class="btn" id="pl">▶ Simular el día</button><input type="range" id="hr" min="0" max="24" step="0.1" value="10" aria-label="Hora del día"><b id="hl"></b></div>
+</div>
+<div class="hud" id="hud"></div>
+<div class="dg" id="dg"></div>
+<div class="card"><b>Flujo de caja acumulado a 20 años (millones de COP)</b><svg id="cf" viewBox="0 0 800 225" role="img" aria-label="Flujo de caja acumulado"></svg><div class="nt" id="cft"></div></div>
+<div class="card"><b>Parámetros y escenarios</b>
+ <div class="up" id="u1"></div><div class="up" id="u2"></div>
+ <div class="up"><label for="pl2">Plantas por hectárea: <b id="plv"></b></label><input id="pl2" type="range" min="500" max="4000" step="100" value="2000"></div>
+</div>
+<p class="nt">Basado en la tesis (v4), capítulos 5 y 6. Con los valores iniciales reproduce sus resultados: 6,6 m³ de biogás al día, 9,28 kWh/día entregados y VAN de −53,5 millones de COP. Los costos base son 61 M de inversión y 4,5 M/año de operación.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id),F=(x,d=0)=>x.toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:d});
+const P={pl:2000,y:129,inv:1,om:1},T={hour:10,m:0,timer:null};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function calc(){
+ const r={};
+ r.gen=P.pl*55;r.disp=r.gen*.7;r.dia=r.disp/365;
+ r.sv=r.disp*.146*.918;r.ch4=r.sv/1000*P.y;r.bgd=r.ch4/.55/365;
+ r.vw=r.dia/950*(14.6/9-1);r.vu=(r.dia/950+r.vw)*24;
+ r.pw=1.62*.75;r.cons=r.pw/.286/5.5;r.h=Math.min(24,r.bgd/r.cons);r.E=r.pw*r.h;
+ r.tot=Math.max(0,r.E*.925-.36);r.homes=r.tot/2.5;
+ r.heat=r.E*.3/.286;r.dig=r.disp*.9;
+ const k=r.disp/77000,A=(1-1.1**-20)/.1;
+ r.net=r.tot*330*1033+2650000*k-4.5e6*P.om;
+ r.van=-61e6*P.inv+r.net*A-9.5e6/1.1**10;
+ r.lcoe=r.tot>0?(61e6*P.inv*.11746+9.5e6/1.1**10*.11746+4.5e6*P.om)/(r.tot*330):0;r.co2=r.ch4*.717*25/1000+r.tot*330*.22/1000;
+ return r}
+/* escena */
+const plant=x=>`<g transform="translate(${x},320)"><rect x="-4" y="-46" width="8" height="46" fill="#7b9a3a"/><g fill="#3f9b3f"><ellipse cx="-22" cy="-54" rx="24" ry="7" transform="rotate(-25 -22 -54)"/><ellipse cx="22" cy="-54" rx="24" ry="7" transform="rotate(25 22 -54)"/><ellipse cx="0" cy="-66" rx="7" ry="22"/></g><ellipse cx="0" cy="-38" rx="5" ry="9" fill="#f2c230"/></g>`;
+const PATHS={f:'M150 305 L300 305',g:'M400 160 L400 120 L500 120 L500 250',e1:'M540 295 L560 295',e2:'M600 255 L765 255',h:'M460 300 L420 300',d:'M360 320 L360 350'};
+const COL={f:'#f2c230',g:'#cfe8d0',e1:'#ffe066',e2:'#ffe066',h:'#ff8a3d',d:'#8d6e3f'};
+function build(){
+ let s=`<rect id="sky" width="800" height="400"/>`;
+ [[90,40],[250,70],[420,30],[560,60],[700,35],[340,95]].forEach(a=>s+=`<circle class="st" cx="${a[0]}" cy="${a[1]}" r="1.8" fill="#fff"/>`);
+ s+=`<circle id="sun" r="22"/><rect y="320" width="800" height="80" fill="#5a8f3c"/>`;
+ s+=`<g stroke="#8a949c" stroke-width="8" fill="none"><path d="M150 305 L300 305"/><path d="${PATHS.g}"/><path d="M460 300 L420 300" stroke="#c8793a"/></g><path d="M360 320 L360 350" stroke="#8d6e3f" stroke-width="8"/>`;
+ s+=`<g stroke="#555" stroke-width="2"><path d="M540 295 L560 295"/><path d="M600 255 L765 255"/></g>`;
+ for(const k in PATHS)s+=`<g id="p${k}"></g>`;
+ s+=`<g id="gF"></g>`;
+ s+=`<g id="gC"><polygon points="170,270 230,270 215,245 185,245" fill="#6d747c"/><rect x="165" y="270" width="60" height="50" rx="5" fill="#8a919a"/><text id="gear" class="" x="195" y="305" font-size="26" text-anchor="middle">⚙️</text></g>`;
+ s+=`<g id="gT"><rect x="300" y="190" width="120" height="130" rx="10" fill="#cfd8dc" stroke="#78909c" stroke-width="3"/><rect x="306" y="212" width="108" height="102" rx="6" fill="#8d6e3f"/><path d="M300 190 Q360 120 420 190 Z" fill="#e6ecef" stroke="#78909c" stroke-width="3"/>`;
+ for(let i=0;i<5;i++)s+=`<circle class="bub" cx="${322+i*19}" cy="305" r="${3+i%3}" fill="#e9f5d0" style="animation-delay:-${i*.6}s"/>`;
+ s+=`<text x="360" y="232" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Biodigestor 37 °C</text><text x="360" y="170" text-anchor="middle" font-size="12" fill="#445">biogás</text></g>`;
+ s+=`<g id="gG"><rect x="460" y="250" width="80" height="70" rx="7" fill="#d9544d" stroke="#9c3430" stroke-width="3"/><text id="bolt" x="500" y="296" text-anchor="middle" font-size="30">⚡</text><rect x="470" y="262" width="60" height="8" rx="3" fill="#fff" opacity=".6"/></g>`;
+ s+=`<g id="gB"><rect x="560" y="240" width="44" height="80" rx="5" fill="#2b3340" stroke="#fff" stroke-width="2"/><rect x="574" y="234" width="16" height="7" fill="#fff"/><rect id="soc" x="565" width="34" rx="3"/></g>`;
+ s+=`<g id="gH"></g><g id="gD"><rect x="300" y="350" width="120" height="34" rx="8" fill="#6b4a2b"/><text x="325" y="374" font-size="20" text-anchor="middle">🌱</text><text x="360" y="374" font-size="20" text-anchor="middle">🌱</text><text x="395" y="374" font-size="20" text-anchor="middle">🌱</text></g>`;
+ s+=`<g font-size="12" font-weight="700" fill="#14210f" text-anchor="middle"><text x="90" y="338">Plantas</text><text id="l0" x="90" y="352" font-weight="400"></text><text id="l1" x="195" y="352" font-weight="400"></text><text id="l2" x="500" y="352" font-weight="400"></text><text id="l3" x="582" y="352" font-weight="400"></text><text id="l4" x="705" y="352" font-weight="400"></text><text x="195" y="338">Trituradora</text><text x="500" y="338">Generador</text><text x="582" y="338">Batería</text><text x="360" y="398">Abono</text><text x="705" y="338">Hogares</text></g>`;
+ $('sv').innerHTML=s;
+ for(const k in PATHS){const g=$('p'+k);let h='';
+  if(!RM)for(let i=0;i<5;i++)h+=`<circle r="4.5" fill="${COL[k]}" stroke="#0003"><animateMotion dur="${k=='f'?5:3}s" begin="-${i*(k=='f'?1:.6)}s" repeatCount="indefinite" path="${PATHS[k]}"/></circle>`;
+  g.innerHTML=h}
+}
+function chart(r){
+ const c=[-61e6*P.inv];for(let t=1;t<=20;t++)c.push(c[t-1]+r.net-(t==10?9.5e6:0));
+ const mn=Math.min(...c,0),mx=Math.max(...c,0),rg=(mx-mn)||1,X=t=>55+t*(725/20),Y=v=>15+(mx-v)/rg*170;
+ const d=c.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(''),tx=(y,v)=>`<text x="50" y="${y+4}" text-anchor="end" font-size="11" style="fill:var(--mut)">${F(v/1e6)}</text>`;
+ $('cf').innerHTML=`<line x1="55" x2="780" y1="${Y(0)}" y2="${Y(0)}" stroke-dasharray="4 4" style="stroke:var(--mut)"/><path d="${d}" fill="none" stroke-width="3" style="stroke:var(--g)"/><circle cx="${X(10)}" cy="${Y(c[10])}" r="5" fill="#d9544d"/><text x="${X(10)+8}" y="${Y(c[10])+16}" font-size="11" style="fill:var(--mut)">año 10: cambio de baterías</text>`+tx(Y(0),0)+tx(Y(mn),mn)+(mx>0?tx(Y(mx),mx):'')+[0,5,10,15,20].map(t=>`<text x="${X(t)}" y="210" text-anchor="middle" font-size="11" style="fill:var(--mut)">año ${t}</text>`).join('');
+ $('cft').textContent=c[20]>=0?`Acumulado al año 20: +${F(c[20]/1e6,1)} M COP (sin descontar).`:`Acumulado al año 20: ${F(c[20]/1e6,1)} M COP (sin descontar). La inversión no se recupera con estos supuestos.`}
+function draw(q){
+ const r=calc(),H=T.hour,on=H>=6&&H<6+r.h;
+ const f=((H-6+24)%24),day=f<12,ff=(f%12)/12,dl=Math.max(0,Math.min(1,Math.sin(Math.PI*f/12)*2.2*(day?1:0)));
+ const mix=(a,b)=>a.map((v,i)=>Math.round(b[i]+(v-b[i])*dl));
+ $('sky').setAttribute('fill',`rgb(${mix([150,208,240],[22,32,66])})`);
+ document.querySelectorAll('.st').forEach(s=>s.setAttribute('opacity',1-dl));
+ const sun=$('sun');sun.setAttribute('cx',70+ff*660);sun.setAttribute('cy',120-Math.sin(Math.PI*ff)*85);sun.setAttribute('r',day?24:16);sun.setAttribute('fill',day?'#ffd23f':'#f4f1de');
+ const n=Math.max(2,Math.min(5,Math.round(P.pl/600)));
+ $('gF').innerHTML=Array.from({length:n},(_,i)=>plant(30+i*28)).join('');
+ $('bolt').style.opacity=on?1:.12;
+ $('gear').setAttribute('class',RM?'':'spin');
+ const s0=.15,s1=.85,t=((H-6)+24)%24;
+ const soc=r.h>=24?.8:t<r.h?s0+(s1-s0)*t/r.h:s1-(s1-s0)*(t-r.h)/(24-r.h);
+ const sc=$('soc');sc.setAttribute('height',74*soc);sc.setAttribute('y',316-74*soc);sc.setAttribute('fill',soc>.5?'#3fae5f':soc>.25?'#f2c230':'#d9544d');
+ const nh=Math.max(1,Math.min(4,Math.round(r.homes))),dark=dl<.5;
+ let h='';for(let i=0;i<4;i++){const x=640+i*34,live=i<nh;
+  h+=`<g opacity="${live?1:.35}"><line x1="${x+15}" y1="255" x2="${x+15}" y2="272" stroke="#555" stroke-width="2"/><rect x="${x}" y="284" width="30" height="36" fill="#e8d6b5"/><polygon points="${x-3},284 ${x+15},270 ${x+33},284" fill="#a4553a"/><rect x="${x+9}" y="296" width="12" height="12" fill="${live&&dark&&soc>.08?'#ffe066':'#6d7a86'}"/></g>`}
+ $('gH').innerHTML=h;
+ const vis={f:1,g:1,e1:1,e2:1,h:1,d:1};
+ for(const k in PATHS){let show=true;if(['g','e1','h'].includes(k)&&!on)show=false;if(k=='e2'&&!(on||soc>.1))show=false;$('p'+k).style.display=show?'':'none'}
+ $('hl').textContent=`${String(Math.floor(H)).padStart(2,'0')}:${String(Math.round(H%1*60)%60).padStart(2,'0')} ${dl>.5?'☀️':'🌙'}`;
+ $('hr').value=H;
+ $('l0').textContent=F(r.gen/1000,0)+' t/año';$('l1').textContent=F(r.dia)+' kg/día';$('l2').textContent=F(r.h,1)+' h · '+F(r.E,1)+' kWh';$('l3').textContent=F(soc*100)+' %';$('l4').textContent=F(r.homes,1)+' casas';
+ if(q)return;
+ $('hud').innerHTML=[['⚡',F(r.tot,1)+' kWh','al día'],['🏠',F(r.homes,1),'hogares'],['🌍',F(r.co2,1)+' t','CO₂e evitado/año'],['💰',F(r.van/1e6,1)+' M','VAN en COP']].map(k=>`<div><b>${k[0]} ${k[1]}</b><span>${k[2]}</span></div>`).join('');
+ const blk=(t,rows)=>`<div><h3>${t}</h3>${rows.map(x=>`<p><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')}</div>`;
+ $('dg').innerHTML=[
+ blk('1. Residuos',[['Plantas',F(P.pl)],['Generados',F(r.gen)+' kg/año'],['Aprovechable (70 %)',F(r.dia)+' kg/día']]),
+ blk('2. Pretratamiento',[['Agua de dilución',F(r.vw*1000)+' L/día'],['Sólidos totales','9 %'],['C/N inicial','41,3']]),
+ blk('3. Biodigestor',[['Volumen útil',F(r.vu,1)+' m³'],['Retención','24 días'],['Temperatura','37 °C']]),
+ blk('4. Biogás',[['Sólidos volátiles',F(r.sv)+' kg/año'],['Metano',F(r.ch4)+' m³/año'],['Biogás',F(r.bgd,1)+' m³/día']]),
+ blk('5. Generador',[['Potencia',F(r.pw,2)+' kW'],['Consumo',F(r.cons,2)+' m³/h'],['Operación',F(r.h,1)+' h/día'],['Generación',F(r.E,1)+' kWh/día']]),
+ blk('6. Energía entregada',[['Disponible',F(r.tot,2)+' kWh/día'],['Al año (330 d)',F(r.tot*330)+' kWh'],['Hogares',F(r.homes,1)]]),
+ blk('7. Calor y abono',[['Calor recuperado',F(r.heat,1)+' kWh/día'],['Digestato',F(r.dig/1000,1)+' t/año']]),
+ blk('8. Economía y ambiente',[['VAN (20 años, 10 %)',F(r.van/1e6,1)+' M COP'],['LCOE',F(r.lcoe)+' COP/kWh'],['CO₂e evitado',F(r.co2,1)+' t/año']])].join('');
+ chart(r);$('plv').textContent=F(P.pl);
+ $('u1').innerHTML=`<span>Rendimiento:</span>`+[[129,'Base'],[184,'Biochar +43 %'],[300,'Máximo (BMP)']].map(a=>`<button class="btn" data-y="${a[0]}" aria-pressed="${P.y==a[0]}">${a[1]}</button>`).join('');
+ $('u2').innerHTML=`<span>Costos:</span><button class="btn" data-k="inv" aria-pressed="${P.inv<1}">Inversión −30 %</button><button class="btn" data-k="om" aria-pressed="${P.om<1}">Operación −50 %</button>`;
+}
+$('u1').onclick=e=>{const b=e.target.closest('button');if(b){P.y=+b.dataset.y;draw()}};
+$('u2').onclick=e=>{const b=e.target.closest('button');if(b){const k=b.dataset.k;P[k]=P[k]<1?1:(k=='inv'?.7:.5);draw()}};
+$('pl2').oninput=e=>{P.pl=+e.target.value;draw()};
+$('hr').oninput=e=>{T.hour=+e.target.value;draw()};
+$('pl').onclick=()=>{if(T.timer){clearInterval(T.timer);T.timer=null;$('pl').textContent='▶ Simular el día'}else{$('pl').textContent='⏸ Pausar';T.timer=setInterval(()=>{T.hour=(T.hour+.15)%24;draw(true)},100)}};
+build();draw();
+</script>
+</body>
+</html>
